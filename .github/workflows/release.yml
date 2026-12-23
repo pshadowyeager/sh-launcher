@@ -1,0 +1,27 @@
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Ghi repo cap nhat vao launcher
+        shell: bash
+        run: |
+          node -e "const [o,r]=process.env.GITHUB_REPOSITORY.split('/');require('fs').writeFileSync('launcher/update-config.json',JSON.stringify({owner:o,repo:r},null,2))"
+      - run: npm run install:all
+      - run: npm run build
+      - name: Tao Release
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=$(node -p "require('./launcher/package.json').version")
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V da co, bo qua"; exit 0; fi
+          gh release create "v$V" release/SH-Launcher-Setup-$V.exe release/latest.yml --title "SH Launcher $V" --notes "SH Launcher $V" --target "$GITHUB_SHA" --latest
