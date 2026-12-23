@@ -23,6 +23,9 @@ run('npx electron-builder --win portable --x64', S);
 fs.rmSync(R, { recursive: true, force: true }); fs.mkdirSync(R, { recursive: true });
 const name = `SH-Launcher-Setup-${ver}.exe`; const src = path.join(S, 'dist', name); if (!fs.existsSync(src)) throw new Error('Không thấy ' + name + ' trong setup/dist');
 fs.copyFileSync(src, path.join(R, name));
+// chặn phát hành bản phình to (vd: lỡ đóng gói cả thư mục dự án vào app)
+const mb = fs.statSync(path.join(R, name)).size / 1048576, asarMb = fs.statSync(asar).size / 1048576;
+if (mb > 160 || asarMb > 30) throw new Error(`Bản build quá lớn: setup ${mb.toFixed(0)} MB, app.asar ${asarMb.toFixed(0)} MB`);
 const buf = fs.readFileSync(path.join(R, name)), sha = crypto.createHash('sha512').update(buf).digest('base64');
 fs.writeFileSync(path.join(R, 'latest.yml'), `version: ${ver}\nfiles:\n  - url: ${name}\n    sha512: ${sha}\n    size: ${buf.length}\npath: ${name}\nsha512: ${sha}\nreleaseDate: '${new Date().toISOString()}'\n`);
 console.log(`\n✔ Xong: release/${name} (${(buf.length / 1048576).toFixed(1)} MB) + release/latest.yml`);

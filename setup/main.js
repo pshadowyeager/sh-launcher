@@ -72,6 +72,7 @@ async function install() {
   const ymlSrc = path.join(PAYLOAD, 'app-update.yml'); if (fs.existsSync(ymlSrc)) extra.push({ rel: 'resources/app-update.yml', abs: ymlSrc, size: fs.statSync(ymlSrc).size });
   const all = files.concat(extra), total = all.reduce((s, f) => s + f.size, 0) || 1; let done = 0, lastT = 0;
   fs.mkdirSync(dest, { recursive: true });
+  try { fs.rmSync(path.join(dest, 'resources', 'app.asar.unpacked'), { recursive: true, force: true }); } catch (e) { log('dọn file cũ: ' + e.message); }   // rác của bản 1.0.1/1.1.0
   const tick = n => { done += n; const t = Date.now(); if (t - lastT > 40) { lastT = t; send(Math.min(93, Math.floor(done / total * 93)), UPDATE ? 'Đang cập nhật tệp…' : 'Đang chép tệp…'); } };
   // chép app.asar mới SAU CÙNG nếu đang cập nhật (launcher cũ thoát hẳn rồi mới ghi)
   for (const f of files) await copyFileP(f, dest, f.rel === EXE_SRC ? EXE_DST : f.rel, tick);

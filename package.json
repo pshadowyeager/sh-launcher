@@ -4,7 +4,7 @@
   "private": true,
   "description": "SH Launcher + bộ cài riêng (Electron). Build: npm run build",
   "scripts": {
-    "install:all": "npm install && npm --prefix launcher install && npm --prefix setup install",
+    "install:all": "npm install && cd launcher && npm install && cd ../setup && npm install",
     "build": "node tools/build.js",
     "assets": "python tools/make-assets.py"
   },

@@ -1,7 +1,7 @@
 {
   "name": "sh-launcher-setup",
   "productName": "SH Launcher Setup",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Bộ cài riêng của SH Launcher",
   "main": "main.js",
   "author": "P_SY",
