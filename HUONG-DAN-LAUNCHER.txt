@@ -1,0 +1,35 @@
+SH LAUNCHER — HƯỚNG DẪN
+=======================
+
+A. CÀI
+  Chạy SH-Launcher-Setup-1.1.0.exe (bộ cài riêng, cài cho user hiện tại, không cần admin).
+  File chưa ký số nên Windows SmartScreen có thể chặn: bấm "More info" -> "Run anyway".
+  Cài vào %LOCALAPPDATA%\Programs\SH Launcher, có lối tắt Desktop + Start Menu.
+  Gỡ: Cài đặt trong launcher -> "Gỡ cài đặt", hoặc trong Apps của Windows.
+
+B. TỰ CẬP NHẬT (qua GitHub Releases - miễn phí, làm 1 lần)
+  1. Tạo tài khoản github.com, tạo repository PUBLIC tên  sh-launcher  (private thì app không tải được).
+  2. Giải nén sh-launcher-source.zip, đưa TOÀN BỘ nội dung (kể cả thư mục .github) vào repo, nhánh main.
+     Dễ nhất: cài GitHub Desktop -> Clone repo -> chép file vào -> Commit -> Push.
+  3. Vào tab "Actions" trên GitHub, đợi job "release" chạy xong (dấu xanh).
+     Nếu báo lỗi quyền: Settings -> Actions -> General -> Workflow permissions -> "Read and write".
+     Xong sẽ có Release v1.1.0 gồm file setup .exe và latest.yml.
+  4. Máy chưa cài bản từ Releases: tải .exe mới nhất ở mục Releases và cài một lần.
+
+C. RA BẢN MỚI (không cần chạy setup lại)
+  1. Sửa code (vd launcher/apps.json để đổi link, tên, mô tả, thêm app).
+  2. Mở launcher/package.json, tăng "version" (1.1.0 -> 1.1.1). QUÊN BƯỚC NÀY thì không có bản mới.
+  3. Commit + Push. GitHub tự build và tạo Release.
+  4. Người dùng mở launcher: tự tải bản mới -> bấm "Cập nhật" -> bộ cài riêng hiện ra, cài đè, mở lại.
+  Lưu ý: nội dung web (gamesh, psy) đổi là thấy ngay, không cần ra bản launcher mới.
+
+D. BUILD TRÊN MÁY MÌNH (tuỳ chọn)
+  Cài Node.js 22+, mở cmd trong thư mục source:
+     npm run install:all
+     npm run build
+  Kết quả ở thư mục release\ . Nếu tự phát hành: điền owner/repo vào launcher/update-config.json,
+  tạo Release tag v<version> và đính kèm CẢ .exe lẫn latest.yml.
+
+PHÍM TRONG CỬA SỔ APP: F11 toàn màn hình · F5 tải lại · Alt+← quay lại · Ctrl +/-/0 phóng to.
+
+NẾU CÀI BỊ LỖI: gửi file %TEMP%\SHLauncher-setup.log (dán %TEMP% vào thanh địa chỉ File Explorer).

@@ -5,16 +5,21 @@
 <body>
 <div id="win" style="--a:#e0262d;--a2:#ff8a7a">
   <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><div class="shade"></div>
+  <canvas id="fx"></canvas>
+  <div id="hero"><i></i><img id="heroImg" alt=""></div>
   <div id="drag"></div>
+  <div id="clock"><b id="cTime">--:--</b><span id="cHello"></span></div>
+  <div id="credit"></div>
   <div class="wc"><button id="wMin" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg></button><button id="wClose" class="x" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button></div>
 
-  <aside id="side"><img class="logo" src="img/hy.png" alt="HY"><div id="apps"></div></aside>
+  <aside id="side"><img class="logo" src="img/hy.png" alt="HY"><div id="apps"></div><button id="addApp" title="Thêm web của bạn" aria-label="Thêm web">+</button></aside>
 
   <main id="info">
     <div class="tag" id="aTag"></div>
     <h1 id="aName"></h1>
     <p id="aDesc"></p>
-    <div class="act"><button id="play" class="play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Play</span></button><span id="runInfo"></span></div>
+    <div class="act"><button id="play" class="play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Play</span></button><button id="btnFortune" class="round" title="Bói vui hôm nay" aria-label="Bói vui hôm nay">🔮</button><button id="btnShots" class="round" title="Thư mục ảnh chụp (F2 trong app)" aria-label="Ảnh chụp">📸</button></div>
+    <div class="meta"><span id="net"></span><span id="stat"></span><span id="runInfo"></span></div>
   </main>
 
   <footer id="bar">
@@ -31,10 +36,19 @@
     <label class="row"><span>Tự khởi động cùng Windows</span><input type="checkbox" id="sAuto"><i class="sw"></i></label>
     <label class="row"><span>Tự kiểm tra &amp; tải cập nhật</span><input type="checkbox" id="sUpd"><i class="sw"></i></label>
     <label class="row"><span>Thu nhỏ launcher khi mở app</span><input type="checkbox" id="sMin"><i class="sw"></i></label>
-    <div class="sub">Nguồn cập nhật (GitHub)</div><div class="repo"><input id="sRepo" placeholder="tên-github/sh-launcher" spellcheck="false" aria-label="GitHub repo"><button class="lnk" id="sRepoSave">Lưu</button></div>
+    <label class="row"><span>Đóng launcher = thu vào khay hệ thống</span><input type="checkbox" id="sTray"><i class="sw"></i></label>
+    <label class="row"><span>Hiệu ứng động (tắt nếu máy yếu)</span><input type="checkbox" id="sFx"><i class="sw"></i></label>
+    <div class="keys">Trong app: F2 chụp ảnh · F11 toàn màn hình · Ctrl+M tắt tiếng · Ctrl+T ghim trên cùng · F5 tải lại</div>
     <div class="sub">Dữ liệu đăng nhập từng app</div><div id="clearList"></div>
-    <div class="foot"><button class="lnk" id="sLogs">Mở thư mục log</button><button class="lnk dng" id="sUninst">Gỡ cài đặt</button><span class="grow"></span><span class="abt" id="about"></span></div>
+    <div class="foot"><button class="lnk" id="sNews">Có gì mới</button><button class="lnk" id="sLogs">Mở thư mục log</button><button class="lnk dng" id="sUninst">Gỡ cài đặt</button><span class="grow"></span><span class="abt" id="about"></span></div>
   </div></div>
+  <div id="news" class="ov"><div class="panel sm"><div class="ph"><b>Có gì mới · 1.1</b></div><ul>
+    <li>Logo HY mới, nền riêng cho từng web</li><li>Sao băng, cánh hoa và nền chuyển động theo chuột</li><li>Đồng hồ, lời chào và bói vui mỗi ngày 🔮</li>
+    <li>Đếm giờ chơi và xem web đang online hay không</li><li>Tự thêm web của bạn bằng nút +</li><li>F2 chụp ảnh, Ctrl+M tắt tiếng, Ctrl+T ghim cửa sổ</li><li>Thu launcher vào khay hệ thống (bật trong Cài đặt)</li>
+  </ul><button class="play sm" id="newsOk"><span>Tuyệt vời</span></button></div></div>
+  <div id="fortune" class="ov"><div class="panel sm ctr"><div class="ph"><b>Bói vui hôm nay</b></div><div id="fRank"></div><div id="fStars"></div><p id="fText"></p><p id="fLuck"></p><button class="play sm" id="fortuneOk"><span>OK</span></button></div></div>
+  <div id="adder" class="ov"><div class="panel sm"><div class="ph"><b>Thêm web</b></div><input class="in" id="nName" placeholder="Tên (vd: Beacons)" maxlength="24"><input class="in" id="nUrl" placeholder="Địa chỉ (vd: beacons.ai/shadowyeager)" spellcheck="false">
+    <div class="foot"><span class="grow"></span><button class="lnk" id="addCancel">Huỷ</button><button class="lnk go" id="addOk">Thêm</button></div></div></div>
   <div id="toast"></div>
 </div>
 <script src="app.js"></script>
