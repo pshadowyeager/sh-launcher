@@ -1,0 +1,24 @@
+[
+  {
+    "id": "gamesh",
+    "name": "Gamesh",
+    "tag": "Kho game web",
+    "desc": "Kho game web của P_SY. Mở trong cửa sổ riêng của launcher, không đụng tới trình duyệt khác.",
+    "url": "https://gamesh.pages.dev",
+    "icon": "img/gamesh.png",
+    "bg": "img/bg-gamesh.webp",
+    "accent": "#8b6bff",
+    "accent2": "#ff5ad6"
+  },
+  {
+    "id": "psy",
+    "name": "P_SY",
+    "tag": "Web · P_SY",
+    "desc": "Trang P_SY (psy.pshadowyeager.workers.dev). Mở trong cửa sổ riêng, đăng nhập được lưu tách biệt với trình duyệt của bạn.",
+    "url": "https://psy.pshadowyeager.workers.dev",
+    "icon": "img/psy.png",
+    "bg": "img/bg-psy.webp",
+    "accent": "#e0262d",
+    "accent2": "#ff8a7a"
+  }
+]

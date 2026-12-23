@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>SH Launcher</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="win" style="--a:#e0262d;--a2:#ff8a7a">
+  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><div class="shade"></div>
+  <div id="drag"></div>
+  <div class="wc"><button id="wMin" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg></button><button id="wClose" class="x" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button></div>
+
+  <aside id="side"><img class="logo" src="img/hy.png" alt="HY"><div id="apps"></div></aside>
+
+  <main id="info">
+    <div class="tag" id="aTag"></div>
+    <h1 id="aName"></h1>
+    <p id="aDesc"></p>
+    <div class="act"><button id="play" class="play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Play</span></button><span id="runInfo"></span></div>
+  </main>
+
+  <footer id="bar">
+    <button class="bbtn" id="btnSettings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.2 4.3l1.7 1.3-1.8 3.1-2-.8a7.6 7.6 0 0 1-1.7 1l-.3 2.1h-3.6l-.3-2.1a7.6 7.6 0 0 1-1.7-1l-2 .8-1.8-3.1 1.7-1.3a7.8 7.8 0 0 1 0-2l-1.7-1.3L6.5 6.4l2 .8a7.6 7.6 0 0 1 1.7-1l.3-2.1h3.6l.3 2.1a7.6 7.6 0 0 1 1.7 1l2-.8 1.8 3.1-1.7 1.3a7.8 7.8 0 0 1 0 2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Cài đặt</span></button>
+    <span class="sep"></span>
+    <div class="updbox"><button class="bbtn" id="btnUpdate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="updTxt">Check for update</span></button>
+      <div class="pbar" id="pbar"><i id="pfill"></i></div></div>
+    <span class="grow"></span>
+    <span class="ver" id="ver">Version 1.0.0</span><span class="sep"></span><span class="brand">P_SY</span>
+  </footer>
+
+  <div id="modal"><div class="panel" role="dialog" aria-label="Cài đặt">
+    <div class="ph"><b>Cài đặt</b><button id="closeSettings" aria-label="Đóng">✕</button></div>
+    <label class="row"><span>Tự khởi động cùng Windows</span><input type="checkbox" id="sAuto"><i class="sw"></i></label>
+    <label class="row"><span>Tự kiểm tra &amp; tải cập nhật</span><input type="checkbox" id="sUpd"><i class="sw"></i></label>
+    <label class="row"><span>Thu nhỏ launcher khi mở app</span><input type="checkbox" id="sMin"><i class="sw"></i></label>
+    <div class="sub">Nguồn cập nhật (GitHub)</div><div class="repo"><input id="sRepo" placeholder="tên-github/sh-launcher" spellcheck="false" aria-label="GitHub repo"><button class="lnk" id="sRepoSave">Lưu</button></div>
+    <div class="sub">Dữ liệu đăng nhập từng app</div><div id="clearList"></div>
+    <div class="foot"><button class="lnk" id="sLogs">Mở thư mục log</button><button class="lnk dng" id="sUninst">Gỡ cài đặt</button><span class="grow"></span><span class="abt" id="about"></span></div>
+  </div></div>
+  <div id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,61 @@
+{
+  "name": "sh-launcher-setup",
+  "productName": "SH Launcher Setup",
+  "version": "1.0.1",
+  "description": "Bộ cài riêng của SH Launcher",
+  "main": "main.js",
+  "author": "P_SY",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.psy.shlauncher.setup",
+    "productName": "SH Launcher Setup",
+    "copyright": "P_SY",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "electronLanguages": [
+      "en-US",
+      "vi"
+    ],
+    "publish": null,
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "ui/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "payload",
+        "to": "payload"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "SH-Launcher-Setup-${version}.${ext}",
+      "requestExecutionLevel": "user",
+      "splashImage": "../build/splash.bmp"
+    },
+    "afterPack": "after-pack.js"
+  }
+}

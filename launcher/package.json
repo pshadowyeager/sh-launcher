@@ -1,0 +1,25 @@
+{
+  "name": "sh-launcher",
+  "productName": "SH Launcher",
+  "version": "1.0.1",
+  "description": "SH Launcher — launcher riêng cho Gamesh và P_SY (không dùng trình duyệt khác)",
+  "main": "main.js",
+  "author": "P_SY",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": { "start": "electron . ", "pack": "electron-builder --win --x64 --dir" },
+  "dependencies": { "electron-updater": "^6.8.11" },
+  "devDependencies": { "electron": "^45.8.2", "electron-builder": "^26.18.0", "@fontsource/barlow-condensed": "^5.2.0" },
+  "build": {
+    "appId": "com.psy.shlauncher",
+    "productName": "SH Launcher",
+    "copyright": "P_SY",
+    "directories": { "output": "dist" },
+    "asar": true,
+    "electronLanguages": ["en-US", "vi"],
+    "publish": null,
+    "files": ["after-pack.js", "main.js", "preload.js", "updater.js", "store.js", "apps.json", "update-config.json", "ui/**/*", "package.json", "!**/*.map"],
+    "win": { "target": [{ "target": "dir", "arch": ["x64"] }], "icon": "../build/icon.ico", "signAndEditExecutable": false },
+    "afterPack": "after-pack.js"
+  }
+}
