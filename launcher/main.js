@@ -176,12 +176,14 @@ async function shot() {
   const out = process.env.SHL_SHOT; const wait = ms => new Promise(r => setTimeout(r, ms));
   const snap = async n => { const img = await main.webContents.capturePage(); fs.writeFileSync(`${out}-${n}.png`, img.toPNG()); };
   const js = c => main.webContents.executeJavaScript(c);
-  await wait(2500); await snap('1-whatsnew');
-  await js(`document.getElementById('newsOk').click()`); await wait(1500); await snap('2-gamesh');
-  await js(`document.querySelectorAll('#apps button')[1].click()`); await wait(1800); await snap('3-shadow');
-  await js(`document.getElementById('btnFortune').click()`); await wait(600); await snap('4-fortune');
-  await js(`document.getElementById('fortuneOk').click();document.getElementById('btnSettings').click()`); await wait(500); await snap('5-settings');
-  await js(`document.getElementById('closeSettings').click();document.getElementById('addApp').click()`); await wait(400); await snap('6-add');
-  await js(`document.getElementById('nName').value='Beacons';document.getElementById('nUrl').value='beacons.ai/shadowyeager';document.getElementById('addOk').click()`); await wait(1200); await snap('7-added');
+  await wait(500); await snap('0-intro'); await wait(450); await snap('0b-cut'); await wait(650); await snap('0c-split');
+  await wait(2200); await snap('1-news');
+  await js(`document.getElementById('newsOk').click()`); await wait(1500);
+  await js(`document.querySelector('#win').dispatchEvent(new MouseEvent('mousemove',{clientX:700,clientY:250,bubbles:true}))`); await wait(700); await snap('2-gamesh');
+  await js(`document.querySelectorAll('#apps button')[1].click()`); await wait(330); await snap('3a-wipe'); await wait(1600); await snap('3-shadow');
+  await js(`document.getElementById('btnSettings').click()`); await wait(900); await snap('4-settings');
+  await js(`document.getElementById('closeSettings').click()`); await wait(600);
+  await js(`document.getElementById('addApp').click();document.getElementById('nName').value='Beacons';document.getElementById('nUrl').value='beacons.ai/x';document.getElementById('addOk').click()`); await wait(1800); await snap('5-added');
+  await js(`document.getElementById('play').click()`); await wait(900); await snap('6-launch');
   app.exit(0);
 }

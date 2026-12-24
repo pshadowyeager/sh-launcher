@@ -4,51 +4,65 @@
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"></head>
 <body>
 <div id="win" style="--a:#e0262d;--a2:#ff8a7a">
-  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><div class="shade"></div>
-  <canvas id="fx"></canvas>
-  <div id="hero"><i></i><img id="heroImg" alt=""></div>
+  <div id="stage">
+    <div class="bg" id="bgA"><i></i></div><div class="bg" id="bgB"><i></i></div>
+    <div class="shade"></div>
+    <div id="glow"></div>
+    <canvas id="fx"></canvas>
+    <div id="hero"><div class="tilt" id="tilt"><i class="ring"></i><i class="orbit o1"><b></b></i><i class="orbit o2"><b></b></i><img id="heroImg" alt=""></div></div>
+  </div>
   <div id="drag"></div>
-  <div id="clock"><b id="cTime">--:--</b><span id="cHello"></span></div>
+  <div id="clock"><b id="cTime"></b><span id="cHello"></span></div>
   <div id="credit"></div>
-  <div class="wc"><button id="wMin" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg></button><button id="wClose" class="x" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button></div>
+  <div class="wc"><button id="wMin" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button><button id="wClose" class="x" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
 
-  <aside id="side"><img class="logo" src="img/hy.png" alt="HY"><div id="apps"></div><button id="addApp" title="Thêm web của bạn" aria-label="Thêm web">+</button></aside>
+  <aside id="side"><img class="logo" id="logo" src="img/hy.png" alt="HY"><div id="apps"><i id="pill"></i></div><button id="addApp" aria-label="Thêm web" data-tip="Thêm web của bạn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></aside>
+  <div id="tip"></div>
 
   <main id="info">
     <div class="tag" id="aTag"></div>
     <h1 id="aName"></h1>
     <p id="aDesc"></p>
-    <div class="act"><button id="play" class="play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Play</span></button><button id="btnFortune" class="round" title="Bói vui hôm nay" aria-label="Bói vui hôm nay">🔮</button><button id="btnShots" class="round" title="Thư mục ảnh chụp (F2 trong app)" aria-label="Ảnh chụp">📸</button></div>
-    <div class="meta"><span id="net"></span><span id="stat"></span><span id="runInfo"></span></div>
+    <div class="act">
+      <button id="play" class="play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Play</span></button>
+      <button id="btnShots" class="round" data-tip="Ảnh đã chụp (F2 trong app)" aria-label="Thư mục ảnh chụp"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+      <button id="btnReload" class="round" data-tip="Kiểm tra lại kết nối" aria-label="Kiểm tra lại kết nối"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.500-6h4"/></svg></button>
+    </div>
+    <div class="meta"><span class="chip" id="net"><i class="sig"><b></b><b></b><b></b></i><em></em></span><span class="chip" id="stat"></span><span class="chip" id="runInfo"></span></div>
   </main>
 
   <footer id="bar">
-    <button class="bbtn" id="btnSettings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.2 4.3l1.7 1.3-1.8 3.1-2-.8a7.6 7.6 0 0 1-1.7 1l-.3 2.1h-3.6l-.3-2.1a7.6 7.6 0 0 1-1.7-1l-2 .8-1.8-3.1 1.7-1.3a7.8 7.8 0 0 1 0-2l-1.7-1.3L6.5 6.4l2 .8a7.6 7.6 0 0 1 1.7-1l.3-2.1h3.6l.3 2.1a7.6 7.6 0 0 1 1.7 1l2-.8 1.8 3.1-1.7 1.3a7.8 7.8 0 0 1 0 2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Cài đặt</span></button>
+    <button class="bbtn" id="btnSettings"><svg class="gear" viewBox="0 0 24 24"><path d="M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zm8.200 4.300l1.700 1.300-1.800 3.100-2-.8a7.600 7.600 0 0 1-1.700 1l-.3 2.100h-3.600l-.3-2.100a7.600 7.600 0 0 1-1.700-1l-2 .8-1.800-3.100 1.700-1.300a7.800 7.800 0 0 1 0-2l-1.700-1.300 1.800-3.100 2 .8a7.600 7.600 0 0 1 1.700-1l.3-2.100h3.600l.3 2.100a7.600 7.600 0 0 1 1.700 1l2-.8 1.800 3.100-1.700 1.300a7.800 7.800 0 0 1 0 2z"/></svg><span>Cài đặt</span></button>
     <span class="sep"></span>
-    <div class="updbox"><button class="bbtn" id="btnUpdate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="updTxt">Check for update</span></button>
-      <div class="pbar" id="pbar"><i id="pfill"></i></div></div>
+    <div class="updbox"><button class="bbtn" id="btnUpdate"><svg class="spin" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 4v4.500h-4.500"/></svg><span id="updTxt">Check for update</span></button><div class="pbar" id="pbar"><i id="pfill"></i></div></div>
     <span class="grow"></span>
-    <span class="ver" id="ver">Version 1.0.0</span><span class="sep"></span><span class="brand">P_SY</span>
+    <span class="ver" id="ver"></span><span class="sep"></span><span class="brand">P_SY</span>
   </footer>
 
-  <div id="modal"><div class="panel" role="dialog" aria-label="Cài đặt">
-    <div class="ph"><b>Cài đặt</b><button id="closeSettings" aria-label="Đóng">✕</button></div>
-    <label class="row"><span>Tự khởi động cùng Windows</span><input type="checkbox" id="sAuto"><i class="sw"></i></label>
-    <label class="row"><span>Tự kiểm tra &amp; tải cập nhật</span><input type="checkbox" id="sUpd"><i class="sw"></i></label>
-    <label class="row"><span>Thu nhỏ launcher khi mở app</span><input type="checkbox" id="sMin"><i class="sw"></i></label>
-    <label class="row"><span>Đóng launcher = thu vào khay hệ thống</span><input type="checkbox" id="sTray"><i class="sw"></i></label>
-    <label class="row"><span>Hiệu ứng động (tắt nếu máy yếu)</span><input type="checkbox" id="sFx"><i class="sw"></i></label>
-    <div class="keys">Trong app: F2 chụp ảnh · F11 toàn màn hình · Ctrl+M tắt tiếng · Ctrl+T ghim trên cùng · F5 tải lại</div>
-    <div class="sub">Dữ liệu đăng nhập từng app</div><div id="clearList"></div>
-    <div class="foot"><button class="lnk" id="sNews">Có gì mới</button><button class="lnk" id="sLogs">Mở thư mục log</button><button class="lnk dng" id="sUninst">Gỡ cài đặt</button><span class="grow"></span><span class="abt" id="about"></span></div>
+  <div id="wipe"><i></i><i></i><i></i></div>
+
+  <div id="modal"><div class="drawer" role="dialog" aria-label="Cài đặt">
+    <div class="ph"><b>Cài đặt</b><button id="closeSettings" class="close" aria-label="Đóng">✕</button></div>
+    <div class="scroll">
+      <label class="row"><span>Tự khởi động cùng Windows</span><input type="checkbox" id="sAuto"><i class="sw"></i></label>
+      <label class="row"><span>Tự kiểm tra &amp; tải cập nhật</span><input type="checkbox" id="sUpd"><i class="sw"></i></label>
+      <label class="row"><span>Thu nhỏ launcher khi mở app</span><input type="checkbox" id="sMin"><i class="sw"></i></label>
+      <label class="row"><span>Đóng launcher = thu vào khay</span><input type="checkbox" id="sTray"><i class="sw"></i></label>
+      <label class="row"><span>Hiệu ứng động (tắt nếu máy yếu)</span><input type="checkbox" id="sFx"><i class="sw"></i></label>
+      <div class="keys">Trong app: <kbd>F2</kbd> chụp ảnh <kbd>F11</kbd> toàn màn hình <kbd>Ctrl M</kbd> tắt tiếng <kbd>Ctrl T</kbd> ghim <kbd>F5</kbd> tải lại</div>
+      <div class="sub">Dữ liệu đăng nhập từng app</div><div id="clearList"></div>
+    </div>
+    <div class="foot"><button class="lnk" id="sNews">Có gì mới</button><button class="lnk" id="sLogs">Mở log</button><button class="lnk dng" id="sUninst">Gỡ cài đặt</button><span class="grow"></span><span class="abt" id="about"></span></div>
   </div></div>
-  <div id="news" class="ov"><div class="panel sm"><div class="ph"><b>Có gì mới · 1.1</b></div><ul>
-    <li>Logo HY mới, nền riêng cho từng web</li><li>Sao băng, cánh hoa và nền chuyển động theo chuột</li><li>Đồng hồ, lời chào và bói vui mỗi ngày 🔮</li>
-    <li>Đếm giờ chơi và xem web đang online hay không</li><li>Tự thêm web của bạn bằng nút +</li><li>F2 chụp ảnh, Ctrl+M tắt tiếng, Ctrl+T ghim cửa sổ</li><li>Thu launcher vào khay hệ thống (bật trong Cài đặt)</li>
-  </ul><button class="play sm" id="newsOk"><span>Tuyệt vời</span></button></div></div>
-  <div id="fortune" class="ov"><div class="panel sm ctr"><div class="ph"><b>Bói vui hôm nay</b></div><div id="fRank"></div><div id="fStars"></div><p id="fText"></p><p id="fLuck"></p><button class="play sm" id="fortuneOk"><span>OK</span></button></div></div>
-  <div id="adder" class="ov"><div class="panel sm"><div class="ph"><b>Thêm web</b></div><input class="in" id="nName" placeholder="Tên (vd: Beacons)" maxlength="24"><input class="in" id="nUrl" placeholder="Địa chỉ (vd: beacons.ai/shadowyeager)" spellcheck="false">
+
+  <div id="news" class="ov"><div class="panel"><div class="ph"><b>Có gì mới · 1.2</b></div><ul>
+    <li>Màn mở đầu với logo HY</li><li>Chuyển app bằng vệt chém chéo, chữ bay vào từng ký tự</li><li>Hạt sáng, sao băng, cánh hoa mượt 60 khung hình</li>
+    <li>Vệt sáng theo chuột, avatar nghiêng 3D có quỹ đạo</li><li>Hiệu ứng mở cổng khi bấm Play</li><li>Cài đặt trượt từ bên phải</li><li>Lăn chuột để đổi app</li>
+  </ul><button class="play sm" id="newsOk"><span>Xem thử</span></button></div></div>
+  <div id="adder" class="ov"><div class="panel"><div class="ph"><b>Thêm web</b></div><input class="in" id="nName" placeholder="Tên (vd: Beacons)" maxlength="24"><input class="in" id="nUrl" placeholder="Địa chỉ (vd: beacons.ai/shadowyeager)" spellcheck="false">
     <div class="foot"><span class="grow"></span><button class="lnk" id="addCancel">Huỷ</button><button class="lnk go" id="addOk">Thêm</button></div></div></div>
+  <div id="launch"><i></i><div><img src="img/hy.png" alt=""><b id="lName"></b><span class="dots"><u></u><u></u><u></u></span></div></div>
+  <div id="intro"><div class="half l"><img src="img/hy.png" alt=""></div><div class="half r"><img src="img/hy.png" alt=""></div><i class="slash"></i></div>
   <div id="toast"></div>
 </div>
 <script src="app.js"></script>
