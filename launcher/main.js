@@ -9,10 +9,34 @@ const REG_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\
 const IS_WIN = process.platform === 'win32';
 app.setAppUserModelId('com.psy.shlauncher');
 const COLORS = [['#14b8a6', '#5eead4'], ['#f59e0b', '#fcd34d'], ['#ec4899', '#f9a8d4'], ['#22c55e', '#86efac']];
-/* app mặc định + web người dùng tự thêm */
-function apps() {
-  return BASE.concat((store.get('custom') || []).map((c, i) => ({ id: c.id, name: c.name, url: c.url, custom: true, tag: 'Web của bạn', desc: c.url, bg: 'img/bg-shadow.webp', fx: 'stars',
-    accent: COLORS[i % 4][0], accent2: COLORS[i % 4][1] })));
+/* app mặc định + web người dùng tự thêm, kèm phần tùy chỉnh (nền, avatar, ghi chú, màu, hiệu ứng) */
+const PRESETS = { cosmic: 'img/bg-gamesh.webp', violet: 'img/bg-shadow.webp', aurora: 'img/wp-aurora.webp', sunset: 'img/wp-sunset.webp', ocean: 'img/wp-ocean.webp', city: 'img/wp-city.webp', fox: 'img/wp-fox.webp' };
+const SWATCHES = [['#4f7dff', '#8fd0ff'], ['#8b3df0', '#f0609e'], ['#14b8a6', '#5eead4'], ['#f59e0b', '#fcd34d'], ['#ec4899', '#f9a8d4'], ['#22c55e', '#86efac'], ['#ef4444', '#fca5a5'], ['#64748b', '#cbd5e1']];
+const FXS = ['stars', 'petals', 'snow', 'rain', 'fireflies', 'bubbles', 'none'];
+const MAX_CUSTOM = 8;
+const media = (id, kind) => path.join(app.getPath('userData'), 'media', id + (kind === 'bg' ? '-bg.jpg' : '-av.png'));
+function dataUrl(file) { try { const b = fs.readFileSync(file); return 'data:image/' + (b[0] === 0x89 ? 'png' : 'jpeg') + ';base64,' + b.toString('base64'); } catch (e) { return ''; } }
+function writeMedia(id, kind, url) {
+  const m = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(String(url)); if (!m || m[2].length > 4e6) return false;
+  const f = media(id, kind); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(m[2], 'base64')); return true;
+}
+const dropMedia = (id, kind) => { try { fs.unlinkSync(media(id, kind)); } catch (e) { } };
+/* withMedia: chỉ đọc ảnh từ đĩa khi giao diện cần */
+function apps(withMedia) {
+  const custom = store.get('custom') || [], looks = store.get('looks') || {};
+  const list = BASE.map(a => Object.assign({}, a, { look: looks[a.id] || {} }))
+    .concat(custom.map((c, i) => ({ id: c.id, name: c.name, url: c.url, custom: true, tag: 'Web của bạn', desc: c.url, bg: PRESETS.violet, fx: 'stars', accent: SWATCHES[(i + 2) % 6][0], accent2: SWATCHES[(i + 2) % 6][1], look: c })))
+    .map(a => {
+      const k = a.look, out = Object.assign({}, a, { note: k.note || '', pick: { bg: k.bg || '', fx: k.fx || '', color: Number.isInteger(k.color) ? k.color : -1 } }); delete out.look;
+      if (SWATCHES[k.color]) [out.accent, out.accent2] = SWATCHES[k.color];
+      if (k.fx) out.fx = k.fx;
+      const own = k.bg === 'upload' ? (withMedia ? dataUrl(media(a.id, 'bg')) : '') : PRESETS[k.bg];
+      if (own) { out.bg = own; delete out.bgPos; delete out.credit; if (k.bg === 'cosmic') { out.bgPos = '0% 50%'; out.credit = BASE[0].credit; } }
+      if (a.custom && withMedia) { const av = dataUrl(media(a.id, 'av')); if (av) { out.icon = av; out.hero = av; out.avatar = true; } }
+      return out;
+    });
+  const order = store.get('order') || [], at = a => { const i = order.indexOf(a.id); return i < 0 ? 999 : i; };
+  return list.sort((x, y) => at(x) - at(y));
 }
 let tray = null, quitting = false; const since = new Map();
 function addTime(id) {
@@ -110,7 +134,7 @@ function launchApp(id) {
   const ex = appWins.get(id); if (ex && !ex.isDestroyed()) { if (ex.isMinimized()) ex.restore(); ex.focus(); return true; }
   const ses = session.fromPartition('persist:app-' + id); setupSession(ses);
   const b = store.get('bounds')[id] || {};
-  const w = new BrowserWindow({ width: b.width || 1280, height: b.height || 800, x: b.x, y: b.y, minWidth: 720, minHeight: 480, title: a.name, icon: ICON, autoHideMenuBar: true, backgroundColor: '#0b0920', show: false,
+  const w = new BrowserWindow({ width: b.width || 1280, height: b.height || 800, x: b.x, y: b.y, minWidth: 720, minHeight: 480, title: a.name, icon: a.custom && fs.existsSync(media(id, 'av')) ? nativeImage.createFromPath(media(id, 'av')) : ICON, autoHideMenuBar: true, backgroundColor: '#0b0920', show: false,
     webPreferences: { partition: 'persist:app-' + id, contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false } });
   w.removeMenu(); hookWindow(w, a); if (b.max) w.maximize();
   w.once('ready-to-show', () => w.show());
@@ -123,7 +147,7 @@ function launchApp(id) {
 }
 
 /* ---------------- IPC ---------------- */
-ipcMain.handle('state', () => ({ apps: apps(), stats: store.get('stats') || {}, version: app.getVersion(), electron: process.versions.electron, settings: store.all(), running: [...appWins.keys()], upd: updater.get(), platform: process.platform, packaged: app.isPackaged }));
+ipcMain.handle('state', () => ({ apps: apps(true), presets: PRESETS, swatches: SWATCHES, maxCustom: MAX_CUSTOM, stats: store.get('stats') || {}, version: app.getVersion(), electron: process.versions.electron, settings: store.all(), running: [...appWins.keys()], upd: updater.get(), platform: process.platform, packaged: app.isPackaged }));
 ipcMain.handle('play', (_e, id) => launchApp(String(id)));
 ipcMain.on('win:min', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.minimize(); });
 ipcMain.on('win:close', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.close(); });
@@ -137,16 +161,42 @@ ipcMain.handle('ping', async (_e, id) => {
   const a = apps().find(x => x.id === id); if (!a) return -1; const t = Date.now(); const c = new AbortController(); const to = setTimeout(() => c.abort(), 7000);
   try { await net.fetch(a.url, { method: 'HEAD', cache: 'no-store', signal: c.signal }); return Date.now() - t; } catch (e) { return -1; } finally { clearTimeout(to); }
 });
-ipcMain.handle('app:add', (_e, name, url) => {
-  const n = String(name || '').trim().slice(0, 24); let u; try { u = new URL(/^https?:\/\//i.test(url) ? url : 'https://' + String(url).trim()); } catch (e) { return false; }
-  const list = store.get('custom') || []; if (!n || !/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || list.length >= 4) return false;
-  list.push({ id: 'c' + Date.now(), name: n, url: u.href }); store.set('custom', list); syncTray(); return true;
+/* thêm / sửa web. data.avatar: undefined = giữ, null = bỏ, data URL = ảnh mới. data.bg: undefined = giữ, '' = mặc định, khoá nền dựng sẵn, hoặc data URL */
+ipcMain.handle('app:save', (_e, id, data) => {
+  try {
+    const d = data || {}, list = store.get('custom') || [], looks = store.get('looks') || {}; const builtin = BASE.some(a => a.id === id);
+    let rec = builtin ? (looks[id] || {}) : list.find(c => c.id === id); const isNew = !id;
+    if (!builtin) {
+      if (!isNew && !rec) return { error: 'Không tìm thấy web này' };
+      const n = String(d.name || '').trim().slice(0, 24); if (!n) return { error: 'Nhập tên cho web đã nha' };
+      const raw = String(d.url || '').trim(); let u; try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (e) { u = null; }
+      if (!u || !/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return { error: 'Địa chỉ web chưa đúng (vd: beacons.ai/ten)' };
+      if (isNew) { if (list.length >= MAX_CUSTOM) return { error: `Tối đa ${MAX_CUSTOM} web tự thêm` }; rec = { id: 'c' + Date.now() }; list.push(rec); id = rec.id; }
+      rec.name = n; rec.url = u.href;
+      if (d.avatar === null) dropMedia(id, 'av'); else if (d.avatar && !writeMedia(id, 'av', d.avatar)) return { error: 'Ảnh avatar không dùng được' };
+    }
+    rec.note = String(d.note || '').slice(0, 500);
+    rec.fx = FXS.includes(d.fx) ? d.fx : '';
+    rec.color = SWATCHES[d.color] ? d.color : -1;
+    if (d.bg !== undefined) {
+      if (String(d.bg).startsWith('data:')) { if (!writeMedia(id, 'bg', d.bg)) return { error: 'Ảnh nền không dùng được' }; rec.bg = 'upload'; }
+      else { rec.bg = PRESETS[d.bg] ? d.bg : ''; dropMedia(id, 'bg'); }
+    }
+    if (builtin) { looks[id] = rec; store.set('looks', looks); } else store.set('custom', list);
+    syncTray(); return { id };
+  } catch (e) { log('save: ' + e.message); return { error: 'Không lưu được: ' + e.message }; }
 });
+ipcMain.handle('app:note', (_e, id, text) => {
+  const note = String(text || '').slice(0, 500);
+  if (BASE.some(a => a.id === id)) { const looks = store.get('looks') || {}; looks[id] = Object.assign(looks[id] || {}, { note }); store.set('looks', looks); return true; }
+  const list = store.get('custom') || [], c = list.find(x => x.id === id); if (!c) return false; c.note = note; store.set('custom', list); return true;
+});
+ipcMain.handle('app:order', (_e, ids) => { const known = apps().map(a => a.id); store.set('order', (Array.isArray(ids) ? ids : []).filter(i => known.includes(i))); syncTray(); return true; });
 ipcMain.handle('app:remove', async (_e, id) => {
   const list = store.get('custom') || []; if (!list.some(c => c.id === id)) return false;
   const w = appWins.get(id); if (w && !w.isDestroyed()) w.close();
   const ses = session.fromPartition('persist:app-' + id); await ses.clearStorageData(); await ses.clearCache();
-  store.set('custom', list.filter(c => c.id !== id)); const st = store.get('stats') || {}; delete st[id]; store.set('stats', st); syncTray(); return true;
+  store.set('custom', list.filter(c => c.id !== id)); dropMedia(id, 'bg'); dropMedia(id, 'av'); const st = store.get('stats') || {}; delete st[id]; store.set('stats', st); syncTray(); return true;
 });
 ipcMain.handle('open-shots', () => { fs.mkdirSync(shotsDir(), { recursive: true }); return shell.openPath(shotsDir()); });
 ipcMain.handle('upd:check', () => updater.check());
@@ -183,7 +233,15 @@ async function shot() {
   await js(`document.querySelectorAll('#apps button')[1].click()`); await wait(330); await snap('3a-wipe'); await wait(1600); await snap('3-shadow');
   await js(`document.getElementById('btnSettings').click()`); await wait(900); await snap('4-settings');
   await js(`document.getElementById('closeSettings').click()`); await wait(600);
-  await js(`document.getElementById('addApp').click();document.getElementById('nName').value='Beacons';document.getElementById('nUrl').value='beacons.ai/x';document.getElementById('addOk').click()`); await wait(1800); await snap('5-added');
-  await js(`document.getElementById('play').click()`); await wait(900); await snap('6-launch');
+  await js(`document.getElementById('addApp').click()`); await wait(900); await snap('5-new');
+  await js(`(async()=>{const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.fillStyle='#0ea5e9';g.fillRect(0,0,300,300);g.fillStyle='#fff';g.beginPath();g.arc(150,150,80,0,7);g.fill();const f=new File([await new Promise(r=>c.toBlob(r))],'a.png',{type:'image/png'});await pickImage(f,'avatar');
+    document.getElementById('eName').value='Beacons';document.getElementById('eUrl').value='beacons.ai/x';document.getElementById('eNote').value='Nhớ cập nhật link mỗi tuần.';document.querySelector('#eBg [data-bg=aurora]').click();document.querySelector('#eFx [data-fx=snow]').click()})()`); await wait(700); await snap('6-editor');
+  await js(`document.getElementById('eSave').click()`); await wait(2200); await snap('7-added');
+  await js(`(async()=>{const c=document.createElement('canvas');c.width=1600;c.height=900;const g=c.getContext('2d');g.fillStyle='#134e4a';g.fillRect(0,0,1600,900);g.fillStyle='#f59e0b';g.fillRect(900,150,500,500);document.getElementById('btnEdit').click();await pickImage(new File([await new Promise(r=>c.toBlob(r))],'b.png',{type:'image/png'}),'bg');document.getElementById('eSave').click()})()`); await wait(2200); await snap('8-upload');
+  await js(`const n=document.getElementById('noteText');n.focus();n.value='Ghi chú sửa trực tiếp 123';n.dispatchEvent(new Event('input'));n.blur()`);
+  await js(`document.querySelectorAll('#apps button')[0].dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:60,clientY:130}))`); await wait(500); await snap('9-menu');
+  await js(`document.body.click();document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}))`); await wait(700); await snap('10-palette');
+  await js(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));document.querySelectorAll('#apps button')[1].click()`); await wait(1800); await snap('11-shadow');
+  await js(`document.getElementById('play').click()`); await wait(900); await snap('12-launch');
   app.exit(0);
 }

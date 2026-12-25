@@ -25,11 +25,14 @@
     <p id="aDesc"></p>
     <div class="act">
       <button id="play" class="play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Play</span></button>
+      <button id="btnEdit" class="round" data-tip="Tùy chỉnh (E)" aria-label="Tùy chỉnh"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button>
       <button id="btnShots" class="round" data-tip="Ảnh đã chụp (F2 trong app)" aria-label="Thư mục ảnh chụp"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
       <button id="btnReload" class="round" data-tip="Kiểm tra lại kết nối" aria-label="Kiểm tra lại kết nối"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.500-6h4"/></svg></button>
     </div>
     <div class="meta"><span class="chip" id="net"><i class="sig"><b></b><b></b><b></b></i><em></em></span><span class="chip" id="stat"></span><span class="chip" id="runInfo"></span></div>
   </main>
+
+  <section id="note" aria-label="Ghi chú"><div class="nh"><svg viewBox="0 0 16 16"><path d="M3 2.500h10v8l-3 3H3zM13 10.500h-3v3"/></svg><b>Ghi chú</b><span id="noteState"></span></div><textarea id="noteText" maxlength="500" spellcheck="false"></textarea></section>
 
   <footer id="bar">
     <button class="bbtn" id="btnSettings"><svg class="gear" viewBox="0 0 24 24"><path d="M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zm8.200 4.300l1.700 1.300-1.800 3.100-2-.8a7.600 7.600 0 0 1-1.700 1l-.3 2.100h-3.600l-.3-2.100a7.600 7.600 0 0 1-1.700-1l-2 .8-1.800-3.100 1.700-1.300a7.800 7.800 0 0 1 0-2l-1.700-1.300 1.800-3.100 2 .8a7.600 7.600 0 0 1 1.700-1l.3-2.100h3.600l.3 2.100a7.600 7.600 0 0 1 1.700 1l2-.8 1.800 3.100-1.700 1.300a7.800 7.800 0 0 1 0 2z"/></svg><span>Cài đặt</span></button>
@@ -55,15 +58,33 @@
     <div class="foot"><button class="lnk" id="sNews">Có gì mới</button><button class="lnk" id="sLogs">Mở log</button><button class="lnk dng" id="sUninst">Gỡ cài đặt</button><span class="grow"></span><span class="abt" id="about"></span></div>
   </div></div>
 
-  <div id="news" class="ov"><div class="panel"><div class="ph"><b>Có gì mới · 1.2</b></div><ul>
-    <li>Màn mở đầu với logo HY</li><li>Chuyển app bằng vệt chém chéo, chữ bay vào từng ký tự</li><li>Hạt sáng, sao băng, cánh hoa mượt 60 khung hình</li>
-    <li>Vệt sáng theo chuột, avatar nghiêng 3D có quỹ đạo</li><li>Hiệu ứng mở cổng khi bấm Play</li><li>Cài đặt trượt từ bên phải</li><li>Lăn chuột để đổi app</li>
+  <div id="editor"><div class="drawer" role="dialog" aria-label="Tùy chỉnh web">
+    <div class="ph"><b id="eTitle">Tùy chỉnh</b><button id="eClose" class="close" aria-label="Đóng">✕</button></div>
+    <div class="scroll">
+      <div class="prev" id="ePrev"><span class="pv-av" id="pvAv"></span><div><b id="pvName"></b><span id="pvUrl"></span></div></div>
+      <div class="own" id="eOwn">
+        <input class="in" id="eName" placeholder="Tên (vd: Beacons)" maxlength="24"><input class="in" id="eUrl" placeholder="Địa chỉ (vd: beacons.ai/shadowyeager)" spellcheck="false">
+        <div class="avrow"><button class="lnk" id="eAv">Chọn avatar…</button><button class="lnk" id="eAvDel">Bỏ avatar</button></div>
+      </div>
+      <div class="sub">Ảnh nền</div><div class="bgs" id="eBg"></div>
+      <div class="sub">Hiệu ứng</div><div class="chips" id="eFx"></div>
+      <div class="sub">Màu chủ đạo</div><div class="sws" id="eColor"></div>
+      <div class="sub">Ghi chú</div><textarea class="in area" id="eNote" maxlength="500" placeholder="Tài khoản nào, việc cần làm, mã mời…" spellcheck="false"></textarea>
+    </div>
+    <div class="foot"><button class="lnk dng" id="eDel">Gỡ web</button><span class="grow"></span><button class="lnk" id="eCancel">Huỷ</button><button class="lnk go" id="eSave">Lưu</button></div>
+    <input type="file" id="eFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  </div></div>
+  <div id="ctx" role="menu"></div>
+  <div id="pal" class="ov"><div class="panel"><input class="in" id="palIn" placeholder="Gõ để tìm: mở web, tùy chỉnh, cài đặt…" spellcheck="false"><div id="palList"></div></div></div>
+
+  <div id="news" class="ov"><div class="panel"><div class="ph"><b>Có gì mới · 1.3</b></div><ul>
+    <li>Thêm web kèm avatar, ảnh nền và ghi chú riêng</li><li>Đổi nền, màu, hiệu ứng cho cả Gamesh và Shadow Yeager</li><li>5 nền mới, hoặc dùng ảnh của bạn</li>
+    <li>Thêm tuyết, mưa, đom đóm, bong bóng</li><li>Chuột phải vào icon để mở menu, kéo thả để sắp xếp</li><li>Ctrl + K để tìm và mở nhanh</li>
   </ul><button class="play sm" id="newsOk"><span>Xem thử</span></button></div></div>
-  <div id="adder" class="ov"><div class="panel"><div class="ph"><b>Thêm web</b></div><input class="in" id="nName" placeholder="Tên (vd: Beacons)" maxlength="24"><input class="in" id="nUrl" placeholder="Địa chỉ (vd: beacons.ai/shadowyeager)" spellcheck="false">
-    <div class="foot"><span class="grow"></span><button class="lnk" id="addCancel">Huỷ</button><button class="lnk go" id="addOk">Thêm</button></div></div></div>
   <div id="launch"><i></i><div><img src="img/hy.png" alt=""><b id="lName"></b><span class="dots"><u></u><u></u><u></u></span></div></div>
   <div id="intro"><div class="half l"><img src="img/hy.png" alt=""></div><div class="half r"><img src="img/hy.png" alt=""></div><i class="slash"></i></div>
   <div id="toast"></div>
 </div>
 <script src="app.js"></script>
+<script src="custom.js"></script>
 </body></html>

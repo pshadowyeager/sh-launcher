@@ -10,9 +10,9 @@ function renderApps() {
   const box = $('apps'); box.querySelectorAll('button').forEach(b => b.remove());
   S.apps.forEach((a, i) => {
     const b = el('button'); b.dataset.tip = a.name; b.setAttribute('aria-label', a.name);
-    if (a.icon) { const im = el('img'); im.src = a.icon; im.alt = ''; b.appendChild(im); }
+    if (a.icon) { const im = el('img'); im.src = a.icon; im.alt = ''; im.draggable = false; b.appendChild(im); }
     else { const l = el('span', 'ltr', a.name[0].toUpperCase()); l.style.setProperty('--c1', a.accent); l.style.setProperty('--c2', a.accent2); b.appendChild(l); }
-    b.appendChild(el('i', 'run')); b.onclick = () => select(i); box.appendChild(b);
+    b.appendChild(el('i', 'run')); b.dataset.id = a.id; b.draggable = true; b.style.setProperty('--n', i); b.onclick = () => select(i); box.appendChild(b);
   });
   markApps();
 }
@@ -23,13 +23,13 @@ function markApps() {
 }
 function paint(a, first) {
   const next = $(layer ? 'bgA' : 'bgB'), old = $(layer ? 'bgB' : 'bgA'); layer ^= 1;
-  next.firstElementChild.style.backgroundImage = `url(${a.bg})`; next.style.setProperty('--pos', a.bgPos || 'center'); next.classList.add('on'); if (!first) old.classList.remove('on');
+  next.firstElementChild.style.backgroundImage = `url("${a.bg}")`; next.style.setProperty('--pos', a.bgPos || 'center'); next.classList.add('on'); if (!first) old.classList.remove('on');
   $('aTag').textContent = a.tag || ''; $('aDesc').textContent = a.desc || ''; $('credit').textContent = a.credit || '';
   const h = $('aName'); h.textContent = ''; h.setAttribute('aria-label', a.name); h.classList.toggle('long', a.name.length > 8);
   [...a.name].forEach((ch, i) => { const s = el('span', '', ch); s.style.setProperty('--i', i); h.appendChild(s); });
   const info = $('info'); info.classList.remove('in-anim'); void info.offsetWidth; info.classList.add('in-anim');
   const hero = $('hero'); hero.classList.remove('on'); if (a.hero) { $('heroImg').src = a.hero; void hero.offsetWidth; hero.classList.add('on'); }
-  FX.set(a.fx || 'stars'); renderRun(); renderStat(); ping(a.id);
+  FX.set(a.fx || 'stars'); renderRun(); renderStat(); renderNote(); ping(a.id);
 }
 let swapT = 0;
 function select(i, first) {
@@ -95,7 +95,7 @@ function openSettings() {
   const L = $('clearList'); L.textContent = '';
   S.apps.forEach(a => {
     const r = el('div', 'crow'); if (a.icon) { const im = el('img'); im.src = a.icon; im.alt = ''; r.appendChild(im); } r.appendChild(el('span', '', a.name));
-    if (a.custom) { const x = el('button', '', 'Gỡ web'); x.onclick = async () => { await shl.removeApp(a.id); await reload(0); openSettings(); }; r.appendChild(x); }
+    const ed = el('button', '', 'Sửa'); ed.onclick = () => { closeSettings(); openEditor(a.id); }; r.appendChild(ed);
     const b = el('button', '', 'Xoá & đăng xuất'); b.onclick = async () => { await shl.clearData(a.id); toast(`Đã xoá dữ liệu của ${a.name}`); }; r.appendChild(b); L.appendChild(r);
   });
   $('about').textContent = `v${S.version} · Electron ${S.electron}`; $('modal').classList.add('on');
@@ -107,24 +107,24 @@ $('btnReload').onclick = () => ping(S.apps[cur].id);
 $('wMin').onclick = () => shl.minimize();
 $('wClose').onclick = () => { if (still()) return shl.close(); win.classList.add('bye'); setTimeout(() => { shl.close(); setTimeout(() => win.classList.remove('bye'), 300); }, 180); };
 
-/* ---------- thêm web, có gì mới ---------- */
-async function reload(i) { S = await shl.state(); const n = Math.min(i, S.apps.length - 1); cur = -1; renderApps(); select(n); }
-$('addApp').onclick = () => { $('nName').value = ''; $('nUrl').value = ''; $('adder').classList.add('on'); $('nName').focus(); };
-$('addCancel').onclick = () => $('adder').classList.remove('on');
-$('addOk').onclick = async () => { if (await shl.addApp($('nName').value, $('nUrl').value)) { $('adder').classList.remove('on'); await reload(99); toast('Đã thêm web'); } else toast('Cần tên và địa chỉ hợp lệ (tối đa 4 web tự thêm)'); };
+/* ---------- nạp lại danh sách, có gì mới ---------- */
+async function reload(id) { S = await shl.state(); const n = S.apps.findIndex(a => a.id === id); cur = -1; renderApps(); select(Math.max(0, n)); }
 $('sNews').onclick = () => { closeSettings(); $('news').classList.add('on'); };
 $('newsOk').onclick = () => { $('news').classList.remove('on'); localStorage.setItem('seen', S.version); };
 
 /* ---------- phím, lăn chuột ---------- */
-const overlayOpen = () => !!document.querySelector('#modal.on,.ov.on');
+const overlayOpen = () => !!document.querySelector('#modal.on,#editor.on,.ov.on');
+const closeAll = () => { document.querySelectorAll('#modal.on,#editor.on,.ov.on').forEach(o => o.classList.remove('on')); closeMenu(); };
 const step = d => select((cur + d + S.apps.length) % S.apps.length);
 document.addEventListener('keydown', e => {
-  if (!S) return;
-  if (overlayOpen()) { if (e.key === 'Escape') document.querySelectorAll('#modal.on,.ov.on').forEach(o => o.classList.remove('on')); else if (e.key === 'Enter' && $('adder').classList.contains('on')) $('addOk').click(); return; }
-  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') play(); else if (+e.key >= 1 && +e.key <= S.apps.length) select(+e.key - 1);
+  if (!S) return; const typing = e.target.closest && e.target.closest('input[type=text],input:not([type]),textarea');
+  if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); const was = $('pal').classList.contains('on'); closeAll(); if (!was) openPalette(); return; }
+  if (e.key === 'Escape') { if (typing && !overlayOpen()) e.target.blur(); closeAll(); return; }
+  if (overlayOpen() || typing) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') play(); else if (e.key.toLowerCase() === 'e' && !e.ctrlKey) { e.preventDefault(); openEditor(S.apps[cur].id); } else if (+e.key >= 1 && +e.key <= S.apps.length) select(+e.key - 1);
 });
 let wheelT = 0;
-document.addEventListener('wheel', e => { if (!S || overlayOpen() || Math.abs(e.deltaY) < 20 || Date.now() - wheelT < 650) return; wheelT = Date.now(); step(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+document.addEventListener('wheel', e => { if (!S || overlayOpen() || e.target.closest('#note,#apps') || Math.abs(e.deltaY) < 20 || Date.now() - wheelT < 650) return; wheelT = Date.now(); step(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- giờ chơi, trạng thái web, đồng hồ ---------- */
@@ -153,7 +153,8 @@ const FX = (() => {
   const c = $('fx'), g = c.getContext('2d'), W = 1120, H = 525, dpr = Math.min(2, window.devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; g.scale(dpr, dpr);
   let kind = 'stars', on = true, P = [], trail = [], shoots = [], raf = 0, last = 0, mx = -999, my = -999, sx = 0, sy = 0, gx = 0, gy = 0, color = '#fff', idle = false;
   const R = (a, b) => a + Math.random() * (b - a);
-  const seed = () => { P = Array.from({ length: kind === 'petals' ? 64 : 110 }, (_, i) => ({ x: R(0, W), y: R(0, H), r: R(.6, 2.2), t: R(0, 6.3), vx: R(-9, 9), vy: R(-7, 7), petal: kind === 'petals' && i < 26, mote: kind === 'stars' && i < 28 })); shoots = []; };
+  const COUNT = { petals: 64, snow: 130, rain: 150, fireflies: 46, bubbles: 40, none: 0 };
+  const seed = () => { P = Array.from({ length: COUNT[kind] ?? 110 }, (_, i) => ({ x: R(0, W), y: R(0, H), r: R(.6, 2.2), t: R(0, 6.3), vx: R(-9, 9), vy: R(-7, 7), petal: kind === 'petals' && i < 26, mote: kind === 'stars' && i < 28 })); shoots = []; };
   function spark(x, y, n, sp) { for (let i = 0; i < n; i++) { const a = R(0, 6.3), v = R(.2, 1) * sp; trail.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, r: R(1, 2.6) }); } if (trail.length > 160) trail.splice(0, trail.length - 160); }
   const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill(); };
   function frame(now) {
@@ -168,7 +169,15 @@ const FX = (() => {
       g.lineWidth = 1; const line = (a, x, y, max, al) => { const d = Math.hypot(a.x - x, a.y - y); if (d < max) { g.strokeStyle = `rgba(180,150,255,${al * (1 - d / max)})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(x, y); g.stroke(); } };
       for (let i = 0; i < dots.length; i++) { for (let j = i + 1; j < dots.length; j++) line(dots[i], dots[j].x, dots[j].y, 120, .3); if (inside) line(dots[i], mx, my, 170, .7); }
       for (const p of P) if (p.petal) { p.t += dt * 2; p.y += (18 + p.r * 11) * dt; p.x += (Math.sin(p.t) * 24 + 11) * dt; if (p.y > H + 10) { p.y = -10; p.x = R(-60, W); } if (p.x > W + 10) p.x = -10; g.save(); g.translate(p.x, p.y); g.rotate(p.t * .7); g.scale(1, .45 + .55 * Math.abs(Math.cos(p.t * .8))); g.fillStyle = 'rgba(255,172,208,.88)'; g.beginPath(); g.ellipse(0, 0, 3 + p.r * 2.2, 2 + p.r, 0, 0, 6.29); g.fill(); g.restore(); }
-    } else {
+    } else if (kind === 'snow') {
+      g.fillStyle = '#fff'; for (const p of P) { p.t += dt; p.y += (14 + p.r * 22) * dt; p.x += (Math.sin(p.t + p.r * 3) * 14 + (inside ? (W / 2 - mx) / W * 30 : 6)) * dt; if (p.y > H + 4) { p.y = -4; p.x = R(0, W); } p.x = (p.x + W) % W; g.globalAlpha = .35 + p.r * .28; dot(p.x, p.y, p.r * 1.35); } g.globalAlpha = 1;
+    } else if (kind === 'rain') {
+      g.strokeStyle = 'rgba(180,215,255,.42)'; g.lineWidth = 1.2; g.beginPath(); for (const p of P) { const v = 380 + p.r * 220; p.y += v * dt; p.x -= v * .18 * dt; if (p.y > H) { if (p.r > 1.7 && on) spark(p.x, H - 3, 1, 30); p.y = -20; p.x = R(0, W + 100); } g.moveTo(p.x, p.y); g.lineTo(p.x + 2.4 + p.r, p.y - 11 - p.r * 6); } g.stroke();
+    } else if (kind === 'fireflies') {
+      for (const p of P) { p.t += dt * (.6 + p.r * .5); p.vx = Math.max(-22, Math.min(22, p.vx + R(-30, 30) * dt)); p.vy = Math.max(-18, Math.min(18, p.vy + R(-26, 26) * dt)); p.x = (p.x + p.vx * dt + W) % W; p.y = (p.y + p.vy * dt + H) % H; const a = Math.max(0, Math.sin(p.t * 1.7)); g.fillStyle = '#e8ff8a'; g.globalAlpha = a * .18; dot(p.x, p.y, p.r * 6); g.globalAlpha = .25 + a * .75; dot(p.x, p.y, p.r); } g.globalAlpha = 1;
+    } else if (kind === 'bubbles') {
+      g.strokeStyle = '#cfefff'; g.lineWidth = 1.3; for (const p of P) { p.t += dt * 1.6; p.y -= (16 + p.r * 18) * dt; p.x += Math.sin(p.t) * 14 * dt; const r = p.r * p.r * 2.4 + 2; if (p.y < -r) { p.y = H + r; p.x = R(0, W); } if (inside && Math.hypot(p.x - mx, p.y - my) < r + 6) { spark(p.x, p.y, 7, 60); p.y = H + 20; p.x = R(0, W); } g.globalAlpha = .45; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.29); g.stroke(); g.globalAlpha = .7; g.fillStyle = '#fff'; dot(p.x - r * .35, p.y - r * .35, r * .18); } g.globalAlpha = 1;
+    } else if (kind === 'stars') {
       for (const p of P) {
         p.t += dt * (.8 + p.r);
         if (p.mote) { p.y -= (8 + p.r * 9) * dt; p.x += Math.sin(p.t) * 8 * dt; if (p.y < -12) { p.y = H + 12; p.x = R(0, W); } g.globalAlpha = .16 + .12 * Math.sin(p.t); g.fillStyle = '#9ccaff'; dot(p.x, p.y, p.r * 4); g.globalAlpha = .9; g.fillStyle = '#fff'; dot(p.x, p.y, p.r * .7); }
@@ -194,7 +203,7 @@ const FX = (() => {
 /* ---------- khởi động ---------- */
 function endIntro() { const i = $('intro'); if (!i || i.classList.contains('open')) return; i.classList.add('open'); if (S && cur >= 0) { const info = $('info'); info.classList.remove('in-anim'); void info.offsetWidth; info.classList.add('in-anim'); } setTimeout(() => i.remove(), 800); }
 $('intro').onclick = endIntro; $('logo').onclick = () => { $('news').classList.add('on'); };
-(async () => {
+document.addEventListener('DOMContentLoaded', async () => {   // đợi custom.js nạp xong
   S = await shl.state(); running = S.running || []; upd = S.upd || upd; $('ver').textContent = 'Version ' + S.version; FX.enable(S.settings.fx !== false);
   renderApps(); select(0, true); renderUpd();
   if (still()) $('intro').remove(); else setTimeout(endIntro, 1350);
@@ -202,4 +211,4 @@ $('intro').onclick = endIntro; $('logo').onclick = () => { $('news').classList.a
   shl.onUpdate(s => { upd = s; renderUpd(); if (s.state === 'ready') toast(`Có bản mới v${s.newVersion} — bấm “Cập nhật” ở thanh dưới`, 6000); });
   shl.onStats(st => { S.stats = st; renderStat(); });
   shl.onRunning(r => { running = r; renderRun(); });
-})();
+});
