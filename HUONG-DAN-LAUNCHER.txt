@@ -2,7 +2,7 @@ SH LAUNCHER — HƯỚNG DẪN
 =======================
 
 A. CÀI
-  Chạy SH-Launcher-Setup-1.1.0.exe (bộ cài riêng, cài cho user hiện tại, không cần admin).
+  Chạy file SH-Launcher-Setup-<bản mới nhất>.exe ở mục Releases (bộ cài riêng, cài cho user hiện tại, không cần admin).
   File chưa ký số nên Windows SmartScreen có thể chặn: bấm "More info" -> "Run anyway".
   Cài vào %LOCALAPPDATA%\Programs\SH Launcher, có lối tắt Desktop + Start Menu.
   Gỡ: Cài đặt trong launcher -> "Gỡ cài đặt", hoặc trong Apps của Windows.
@@ -29,6 +29,9 @@ D. BUILD TRÊN MÁY MÌNH (tuỳ chọn)
      npm run build
   Kết quả ở thư mục release\ . Nếu tự phát hành: điền owner/repo vào launcher/update-config.json,
   tạo Release tag v<version> và đính kèm CẢ .exe lẫn latest.yml.
+
+MỞ WEB: launcher tự thu xuống taskbar, đóng hết web thì hiện lại. Không muốn vậy thì vào Cài đặt, tắt
+"Mở web thì thu launcher xuống taskbar".
 
 PHÍM TRONG CỬA SỔ APP: F11 toàn màn hình · F5 tải lại · Alt+← quay lại · Ctrl +/-/0 phóng to.
 

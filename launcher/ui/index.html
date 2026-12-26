@@ -49,7 +49,7 @@
     <div class="scroll">
       <label class="row"><span>Tự khởi động cùng Windows</span><input type="checkbox" id="sAuto"><i class="sw"></i></label>
       <label class="row"><span>Tự kiểm tra &amp; tải cập nhật</span><input type="checkbox" id="sUpd"><i class="sw"></i></label>
-      <label class="row"><span>Thu nhỏ launcher khi mở app</span><input type="checkbox" id="sMin"><i class="sw"></i></label>
+      <label class="row"><span>Mở web thì thu launcher xuống taskbar</span><input type="checkbox" id="sMin"><i class="sw"></i></label>
       <label class="row"><span>Đóng launcher = thu vào khay</span><input type="checkbox" id="sTray"><i class="sw"></i></label>
       <label class="row"><span>Hiệu ứng động (tắt nếu máy yếu)</span><input type="checkbox" id="sFx"><i class="sw"></i></label>
       <div class="keys">Trong app: <kbd>F2</kbd> chụp ảnh <kbd>F11</kbd> toàn màn hình <kbd>Ctrl M</kbd> tắt tiếng <kbd>Ctrl T</kbd> ghim <kbd>F5</kbd> tải lại</div>
@@ -77,9 +77,12 @@
   <div id="ctx" role="menu"></div>
   <div id="pal" class="ov"><div class="panel"><input class="in" id="palIn" placeholder="Gõ để tìm: mở web, tùy chỉnh, cài đặt…" spellcheck="false"><div id="palList"></div></div></div>
 
-  <div id="news" class="ov"><div class="panel"><div class="ph"><b>Có gì mới · 1.3</b></div><ul>
-    <li>Thêm web kèm avatar, ảnh nền và ghi chú riêng</li><li>Đổi nền, màu, hiệu ứng cho cả Gamesh và Shadow Yeager</li><li>5 nền mới, hoặc dùng ảnh của bạn</li>
-    <li>Thêm tuyết, mưa, đom đóm, bong bóng</li><li>Chuột phải vào icon để mở menu, kéo thả để sắp xếp</li><li>Ctrl + K để tìm và mở nhanh</li>
+  <div id="news" class="ov"><div class="panel"><div class="ph"><b>Có gì mới · 1.4</b></div><ul>
+    <li>Mở web là launcher tự thu xuống taskbar, đóng web thì hiện lại</li>
+    <li>Cửa sổ web có màn chờ trong lúc đang tải</li>
+    <li>Hiệu ứng mới: Pháo hoa (bấm vào nền để bắn thêm)</li>
+    <li>Launcher chạy nhẹ máy hơn</li>
+    <li>Hiệu ứng khi launcher hiện lại</li>
   </ul><button class="play sm" id="newsOk"><span>Xem thử</span></button></div></div>
   <div id="launch"><i></i><div><img src="img/hy.png" alt=""><b id="lName"></b><span class="dots"><u></u><u></u><u></u></span></div></div>
   <div id="intro"><div class="half l"><img src="img/hy.png" alt=""></div><div class="half r"><img src="img/hy.png" alt=""></div><i class="slash"></i></div>

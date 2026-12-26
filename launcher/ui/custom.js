@@ -18,7 +18,7 @@ $('note').addEventListener('animationend', () => $('note').classList.remove('swa
 
 /* ---------- bảng tùy chỉnh ---------- */
 const BG_NAMES = { cosmic: 'Vũ trụ', violet: 'Tím mộng', aurora: 'Cực quang', sunset: 'Hoàng hôn', ocean: 'Đáy biển', city: 'Phố đêm', fox: 'Cáo đỏ' };
-const FX_NAMES = { '': 'Mặc định', stars: '✦ Sao', petals: '❀ Cánh hoa', snow: '❄ Tuyết', rain: '☂ Mưa', fireflies: '✺ Đom đóm', bubbles: '○ Bong bóng', none: 'Tắt' };
+const FX_NAMES = { '': 'Mặc định', stars: '✦ Sao', petals: '❀ Cánh hoa', snow: '❄ Tuyết', rain: '☂ Mưa', fireflies: '✺ Đom đóm', bubbles: '○ Bong bóng', fireworks: '✹ Pháo hoa', none: 'Tắt' };
 let ed = null, picking = 'bg';
 
 /* cắt ảnh vừa khung rồi nén lại để lưu nhẹ */

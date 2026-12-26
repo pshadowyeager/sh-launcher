@@ -1,7 +1,7 @@
 'use strict';
 /* SH Launcher — Electron. Mỗi app mở trong cửa sổ Electron RIÊNG (phiên đăng nhập tách biệt, không đụng tới trình duyệt khác). */
 const { app, BrowserWindow, ipcMain, session, shell, dialog, net, Tray, Menu, Notification, nativeImage } = require('electron');
-const path = require('path'); const fs = require('fs'); const os = require('os'); const { spawn, execFile } = require('child_process');
+const path = require('path'); const fs = require('fs'); const os = require('os'); const { pathToFileURL } = require('url'); const { spawn, execFile } = require('child_process');
 const store = require('./store'); const updater = require('./updater');
 const BASE = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps.json'), 'utf8'));
 const ICON = path.join(__dirname, 'ui', 'img', 'hy.png');
@@ -12,7 +12,7 @@ const COLORS = [['#14b8a6', '#5eead4'], ['#f59e0b', '#fcd34d'], ['#ec4899', '#f9
 /* app mặc định + web người dùng tự thêm, kèm phần tùy chỉnh (nền, avatar, ghi chú, màu, hiệu ứng) */
 const PRESETS = { cosmic: 'img/bg-gamesh.webp', violet: 'img/bg-shadow.webp', aurora: 'img/wp-aurora.webp', sunset: 'img/wp-sunset.webp', ocean: 'img/wp-ocean.webp', city: 'img/wp-city.webp', fox: 'img/wp-fox.webp' };
 const SWATCHES = [['#4f7dff', '#8fd0ff'], ['#8b3df0', '#f0609e'], ['#14b8a6', '#5eead4'], ['#f59e0b', '#fcd34d'], ['#ec4899', '#f9a8d4'], ['#22c55e', '#86efac'], ['#ef4444', '#fca5a5'], ['#64748b', '#cbd5e1']];
-const FXS = ['stars', 'petals', 'snow', 'rain', 'fireflies', 'bubbles', 'none'];
+const FXS = ['stars', 'petals', 'snow', 'rain', 'fireflies', 'bubbles', 'fireworks', 'none'];
 const MAX_CUSTOM = 8;
 const media = (id, kind) => path.join(app.getPath('userData'), 'media', id + (kind === 'bg' ? '-bg.jpg' : '-av.png'));
 function dataUrl(file) { try { const b = fs.readFileSync(file); return 'data:image/' + (b[0] === 0x89 ? 'png' : 'jpeg') + ';base64,' + b.toString('base64'); } catch (e) { return ''; } }
@@ -107,14 +107,14 @@ function setupSession(ses) {
   ses.setPermissionCheckHandler((wc, perm) => OK.has(perm));
 }
 function hookWindow(w, a) {
-  const wc = w.webContents;
+  const wc = w.webContents, waiting = () => /\/loading\.html/.test(wc.getURL());
   wc.setWindowOpenHandler(({ url }) => /^https?:/i.test(url) ? { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, icon: ICON, width: 1000, height: 720 } } : { action: 'deny' });
   wc.on('will-navigate', (e, url) => { if (!/^(https?:|file:)/i.test(url)) e.preventDefault(); });
   wc.on('before-input-event', (e, i) => {
     if (i.type !== 'keyDown') return; const k = i.key;
     if (k === 'F11') { w.setFullScreen(!w.isFullScreen()); e.preventDefault(); }
-    else if (k === 'F5' || (i.control && !i.shift && k.toLowerCase() === 'r')) { wc.reload(); e.preventDefault(); }
-    else if (i.control && i.shift && k.toLowerCase() === 'r') { wc.reloadIgnoringCache(); e.preventDefault(); }
+    else if (k === 'F5' || (i.control && !i.shift && k.toLowerCase() === 'r')) { if (waiting()) wc.loadURL(a.url); else wc.reload(); e.preventDefault(); }
+    else if (i.control && i.shift && k.toLowerCase() === 'r') { if (waiting()) wc.loadURL(a.url); else wc.reloadIgnoringCache(); e.preventDefault(); }
     else if (i.alt && k === 'ArrowLeft' && wc.canGoBack()) { wc.goBack(); e.preventDefault(); }
     else if (i.control && (k === '=' || k === '+')) { wc.setZoomLevel(wc.getZoomLevel() + .5); e.preventDefault(); }
     else if (i.control && k === '-') { wc.setZoomLevel(wc.getZoomLevel() - .5); e.preventDefault(); }
@@ -129,20 +129,34 @@ function hookWindow(w, a) {
   });
   wc.on('page-title-updated', (e) => { e.preventDefault(); });
 }
+/* Thu launcher xuống taskbar. Chỉ gọi SAU khi cửa sổ web đã hiện và được focus: thu sớm hơn thì màn hình bị trống,
+   và Windows có thể đẩy cửa sổ web ra phía sau các chương trình khác. */
+function tuck(w) {
+  setTimeout(() => {
+    if (!store.get('minimizeOnPlay') || !main || main.isDestroyed() || !main.isVisible() || main.isMinimized() || w.isDestroyed()) return;
+    main.minimize();
+  }, 220);
+}
 function launchApp(id) {
   const a = apps().find(x => x.id === id); if (!a) return false;
-  const ex = appWins.get(id); if (ex && !ex.isDestroyed()) { if (ex.isMinimized()) ex.restore(); ex.focus(); return true; }
+  const ex = appWins.get(id); if (ex && !ex.isDestroyed()) { if (ex.isMinimized()) ex.restore(); ex.show(); ex.focus(); tuck(ex); return true; }
   const ses = session.fromPartition('persist:app-' + id); setupSession(ses);
   const b = store.get('bounds')[id] || {};
   const w = new BrowserWindow({ width: b.width || 1280, height: b.height || 800, x: b.x, y: b.y, minWidth: 720, minHeight: 480, title: a.name, icon: a.custom && fs.existsSync(media(id, 'av')) ? nativeImage.createFromPath(media(id, 'av')) : ICON, autoHideMenuBar: true, backgroundColor: '#0b0920', show: false,
     webPreferences: { partition: 'persist:app-' + id, contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false } });
   w.removeMenu(); hookWindow(w, a); if (b.max) w.maximize();
-  w.once('ready-to-show', () => w.show());
   const saveB = () => { if (w.isDestroyed() || w.isFullScreen()) return; const bb = store.get('bounds'); bb[id] = Object.assign(w.isMaximized() ? { max: true } : { max: false }, w.isMaximized() ? (bb[id] || {}) : w.getBounds()); store.set('bounds', bb); };
   w.on('close', saveB);
-  w.on('closed', () => { addTime(id); since.delete(id); appWins.delete(id); broadcastRunning(); if (!appWins.size && closedByUser && !tray && main && !main.isDestroyed()) { main.destroy(); app.quit(); return; } if (!appWins.size && main && !main.isDestroyed() && !closedByUser && store.get('minimizeOnPlay')) { main.restore(); main.show(); } });
-  appWins.set(id, w); since.set(id, Date.now()); w.loadURL(a.url); broadcastRunning();
-  if (store.get('minimizeOnPlay') && main && !main.isDestroyed()) setTimeout(() => { if (main && !main.isDestroyed() && appWins.size) main.minimize(); }, 700);
+  w.on('closed', () => { addTime(id); since.delete(id); appWins.delete(id); broadcastRunning(); if (!appWins.size && closedByUser && !tray && main && !main.isDestroyed()) { main.destroy(); app.quit(); return; } if (!appWins.size && main && !main.isDestroyed() && !closedByUser && store.get('minimizeOnPlay')) { main.restore(); main.show(); main.focus(); } });
+  appWins.set(id, w); since.set(id, Date.now()); broadcastRunning();
+  // hiện màn chờ ngay, rồi mới tải trang web
+  let started = false; const wc = w.webContents;
+  const start = () => { if (started || w.isDestroyed()) return; started = true; w.show(); w.focus(); tuck(w); wc.loadURL(a.url).catch(() => { }); };
+  const forget = () => { if (/\/loading\.html/.test(wc.getURL())) return; wc.navigationHistory.clear(); wc.removeListener('did-finish-load', forget); };
+  wc.on('did-finish-load', forget);      // Alt+← không quay về màn chờ
+  w.once('ready-to-show', start); setTimeout(start, 1200);
+  const av = media(id, 'av'), icon = a.custom ? (fs.existsSync(av) ? pathToFileURL(av).href : '') : a.icon;
+  w.loadFile(path.join(__dirname, 'ui', 'loading.html'), { query: { name: a.name, icon: icon || '', c1: a.accent, c2: a.accent2 || a.accent } }).catch(() => { });
   return true;
 }
 
